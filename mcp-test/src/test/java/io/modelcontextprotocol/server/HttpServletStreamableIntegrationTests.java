@@ -458,7 +458,11 @@ class HttpServletStreamableIntegrationTests extends AbstractMcpClientServerInteg
 
 	@Test
 	void replacedListeningStreamIsClosed() {
-		prepareAsyncServerBuilder().serverInfo("test-server", "1.0.0").build();
+		// No keep-alive: nothing answers the pings, so the server would release the
+		// listening stream after one unanswered ping (see
+		// unansweredKeepAlivePingReleasesTheStreamButKeepsTheSession). On a slow machine
+		// that can happen before the notification below is sent, which then goes nowhere.
+		withTransportProvider(null, null);
 
 		var sessionId = initializeSession(httpClient);
 
@@ -466,7 +470,6 @@ class HttpServletStreamableIntegrationTests extends AbstractMcpClientServerInteg
 		awaitClientStreamEstablished();
 		awaitNotification(firstStream.events());
 
-		// stream keeps receiving pings, so we just ensure we've removed the notification
 		firstStream.events().clear();
 		assertThat(firstStream.events()).noneMatch(line -> line.contains("notifications/resources/list_changed"));
 
