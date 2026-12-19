@@ -101,7 +101,9 @@ class HttpClientStreamableHttpVersionNegotiationIntegrationTests {
 
 			var calls = requestRecordingFilter.getCalls();
 
-			assertThat(calls).filteredOn(c -> !c.body().contains("\"method\":\"initialize\""))
+			// A previous test's client may still be sending its session DELETE
+			assertThat(calls)
+				.filteredOn(c -> !c.method().equals("DELETE") && !c.body().contains("\"method\":\"initialize\""))
 				// GET /mcp ; POST notification/initialized ; POST tools/call
 				.hasSize(3)
 				.map(McpTestRequestRecordingServletFilter.Call::headers)
@@ -169,7 +171,6 @@ class HttpClientStreamableHttpVersionNegotiationIntegrationTests {
 				.asInstanceOf(type(McpError.class))
 				.extracting(Throwable::getMessage)
 				.isEqualTo("Unsupported protocol version");
-			mcpServer.close();
 		}
 
 	}
