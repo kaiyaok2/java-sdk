@@ -40,11 +40,10 @@ class HttpClientStreamableHttpVersionNegotiationIntegrationTests {
 
 	private static final McpTestRequestRecordingServletFilter requestRecordingFilter = new McpTestRequestRecordingServletFilter();
 
-	private static final HttpServletStreamableServerTransportProvider transport = HttpServletStreamableServerTransportProvider
-		.builder()
-		.contextExtractor(
-				req -> McpTransportContext.create(Map.of("protocol-version", req.getHeader("MCP-protocol-version"))))
-		.build();
+	// Built in @BeforeAll for every run of the class: stopping Tomcat destroys the
+	// servlet, which closes the transport for good, so a transport reused by a later
+	// run in the same JVM would answer every request with 503.
+	private static HttpServletStreamableServerTransportProvider transport;
 
 	private final McpSchema.Tool toolSpec = McpSchema.Tool.builder("test-tool")
 		.description("return the protocol version used")
@@ -63,6 +62,10 @@ class HttpClientStreamableHttpVersionNegotiationIntegrationTests {
 
 	@BeforeAll
 	static void startTomcat() {
+		transport = HttpServletStreamableServerTransportProvider.builder()
+			.contextExtractor(req -> McpTransportContext
+				.create(Map.of("protocol-version", req.getHeader("MCP-protocol-version"))))
+			.build();
 		tomcat = TomcatTestUtil.createTomcatServer("", PORT, transport, requestRecordingFilter);
 		try {
 			tomcat.start();
