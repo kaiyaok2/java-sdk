@@ -45,6 +45,7 @@ import io.modelcontextprotocol.spec.McpSchema.ServerCapabilities;
 import io.modelcontextprotocol.spec.McpSchema.TextContent;
 import io.modelcontextprotocol.spec.McpSchema.Tool;
 import io.modelcontextprotocol.spec.ProtocolVersions;
+import io.modelcontextprotocol.util.LocalHttpResource;
 import jakarta.servlet.http.HttpServletResponse;
 import net.javacrumbs.jsonunit.core.Option;
 import org.apache.catalina.LifecycleException;
@@ -139,11 +140,8 @@ class HttpServletStatelessIntegrationTests {
 					// perform a blocking call to a remote service
 					try {
 						HttpResponse<String> response = HttpClient.newHttpClient()
-							.send(HttpRequest.newBuilder()
-								.uri(URI.create(
-										"https://raw.githubusercontent.com/modelcontextprotocol/java-sdk/refs/heads/main/README.md"))
-								.GET()
-								.build(), HttpResponse.BodyHandlers.ofString());
+							.send(HttpRequest.newBuilder().uri(LocalHttpResource.uri()).GET().build(),
+									HttpResponse.BodyHandlers.ofString());
 						assertThat(response.body()).isNotBlank();
 					}
 					catch (Exception e) {

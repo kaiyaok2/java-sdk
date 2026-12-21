@@ -4,7 +4,6 @@
 
 package io.modelcontextprotocol;
 
-import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -51,6 +50,7 @@ import io.modelcontextprotocol.spec.McpSchema.ServerCapabilities;
 import io.modelcontextprotocol.spec.McpSchema.TextContent;
 import io.modelcontextprotocol.spec.McpSchema.Tool;
 import io.modelcontextprotocol.util.Utils;
+import io.modelcontextprotocol.util.LocalHttpResource;
 import net.javacrumbs.jsonunit.core.Option;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -1338,11 +1338,8 @@ public abstract class AbstractMcpClientServerIntegrationTests {
 
 				try {
 					HttpResponse<String> response = HttpClient.newHttpClient()
-						.send(HttpRequest.newBuilder()
-							.uri(URI.create(
-									"https://raw.githubusercontent.com/modelcontextprotocol/java-sdk/refs/heads/main/README.md"))
-							.GET()
-							.build(), HttpResponse.BodyHandlers.ofString());
+						.send(HttpRequest.newBuilder().uri(LocalHttpResource.uri()).GET().build(),
+								HttpResponse.BodyHandlers.ofString());
 					String responseBody = response.body();
 					responseBodyIsNullOrBlank.set(!Utils.hasText(responseBody));
 				}
@@ -1537,11 +1534,8 @@ public abstract class AbstractMcpClientServerIntegrationTests {
 				// perform a blocking call to a remote service
 				try {
 					HttpResponse<String> response = HttpClient.newHttpClient()
-						.send(HttpRequest.newBuilder()
-							.uri(URI.create(
-									"https://raw.githubusercontent.com/modelcontextprotocol/java-sdk/refs/heads/main/README.md"))
-							.GET()
-							.build(), HttpResponse.BodyHandlers.ofString());
+						.send(HttpRequest.newBuilder().uri(LocalHttpResource.uri()).GET().build(),
+								HttpResponse.BodyHandlers.ofString());
 					String responseBody = response.body();
 					assertThat(responseBody).isNotBlank();
 				}
@@ -1562,11 +1556,8 @@ public abstract class AbstractMcpClientServerIntegrationTests {
 			// perform a blocking call to a remote service
 			try {
 				HttpResponse<String> response = HttpClient.newHttpClient()
-					.send(HttpRequest.newBuilder()
-						.uri(URI.create(
-								"https://raw.githubusercontent.com/modelcontextprotocol/java-sdk/refs/heads/main/README.md"))
-						.GET()
-						.build(), HttpResponse.BodyHandlers.ofString());
+					.send(HttpRequest.newBuilder().uri(LocalHttpResource.uri()).GET().build(),
+							HttpResponse.BodyHandlers.ofString());
 				String responseBody = response.body();
 				assertThat(responseBody).isNotBlank();
 				toolsRef.set(toolsUpdate);
